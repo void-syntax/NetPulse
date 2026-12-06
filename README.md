@@ -1,17 +1,17 @@
 # ⚡ NetPulse
 
 ![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)
-![Version](https://img.shields.io/badge/version-1.2-orange)
+![Version](https://img.shields.io/badge/version-1.3-orange)
 ![Status](https://img.shields.io/badge/status-in%20development-yellow)
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 **NetPulse** is a lightweight command-line network diagnostic tool written in Python.
 
 It allows you to check host availability, measure approximate response latency, continuously monitor a host, and resolve domain names to IP addresses.
 
-> 📢 **Update (v1.2):**
-> Full **macOS support** and CLI flag adjustments! NetPulse now builds the correct `ping` command for Windows, Linux, and macOS, and a new `-t/--timeout` flag lets you control how long to wait for each reply.
+> 📢 **Update (v1.3):**
+> Improved latency accuracy via ping output parsing
 
 > 🚧 **NetPulse is currently under active development.**
 >
@@ -282,10 +282,10 @@ NetPulse is still under active development.
 - [x] CSV export
 - [x] Automatic saving to `data/` folder
 - [x] macOS full support and flag adjustments (`-t/--timeout`)
+- [x] Improved latency accuracy (ICMP socket / output parsing)
 
 ### Planned
 
-- [ ] Improved latency accuracy (ICMP socket / output parsing)
 - [ ] Real-time live dashboards via Rich Live
 - [ ] Multiple host monitoring
 - [ ] Configuration file support
