@@ -7,6 +7,7 @@ import socket
 import statistics
 import subprocess
 import time
+import re
 
 from rich import box
 from rich.console import Console, Group
@@ -67,13 +68,14 @@ args = parser.parse_args()
 #ping function ----------------------------------------------------------
 
 def get_ping_command(host, timeout=2):
+    timeout_ms = max(1, round(timeout * 1000))  # Ensure timeout is at least 1 ms
     # Windows -w and macOS -W take MILLISECONDS, Linux -W takes SECONDS
     if platform.system() == "Windows":
-        return ["ping", "-n", "1", "-w", str(timeout * 1000), host]
+        return ["ping", "-n", "1", "-w", str(timeout_ms), host]
     elif platform.system() == "Linux":
-        return ["ping", "-c", "1", "-W", str(timeout), host]
+        return ["ping", "-c", "1", "-W", str(max(1, round(timeout))), host]
     elif platform.system() == "Darwin":
-        return ["ping", "-c", "1", "-W", str(timeout * 1000), host]
+        return ["ping", "-c", "1", "-W", str(timeout_ms), host]
     else:
         raise SystemExit(f"Unsupported operating system: {platform.system()}")
 
