@@ -1,23 +1,27 @@
 # ⚡ NetPulse
 
 ![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)
-![Version](https://img.shields.io/badge/version-1.4-orange)
+![Version](https://img.shields.io/badge/version-1.5-orange)
 ![Status](https://img.shields.io/badge/status-in%20development-yellow)
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgreen)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-**NetPulse** is a lightweight command-line network diagnostic tool written in Python.
+**NetPulse** is a lightweight network diagnostic tool written in Python, with a command-line interface and a small self-hosted web dashboard.
 
-It allows you to check host availability, measure approximate response latency, continuously monitor a host, and resolve domain names to IP addresses.
+It allows you to check host availability, measure approximate response latency, continuously monitor a host, resolve domain names to IP addresses, and view live checks in a browser. NetPulse can also expose Prometheus metrics for visualization in Grafana.
 
-> 📢 **Update (v1.4):**
-> Local site dashboard for tracking and 
+> 📢 **Update (v1.5):**
+> Docker Compose integration with Prometheus and Grafana, including a provisioned starter dashboard
+
+<!-- 
 
 > 🚧 **NetPulse is currently under active development.**
 >
 > The current version is functional and can be used, but new features, improvements, and refinements are still being added.
 
 ---
+
+-->
 
 ## ✨ Features
 
@@ -31,6 +35,9 @@ It allows you to check host availability, measure approximate response latency, 
 - 🖥️ Windows, Linux, and macOS support
 - ⚙️ Configurable request count, intervals, and timeout
 - 💻 Simple command-line interface
+- 🌐 Local web dashboard with live target checks
+- 📈 Prometheus-compatible `/metrics` endpoint
+- 📊 Docker Compose integration with Prometheus and Grafana, including a provisioned starter dashboard
 
 ---
 
@@ -43,7 +50,7 @@ NetPulse uses Python's standard library together with the operating system's `pi
 When you run:
 
 ```bash
-python netpulse.py ping google.com
+python src/netpulse.py ping google.com
 ```
 
 NetPulse:
@@ -92,7 +99,7 @@ You always pass the timeout in **seconds** with `-t`, and NetPulse converts it f
 The `monitor` command repeatedly checks a host at a specified interval.
 
 ```bash
-python netpulse.py monitor google.com -i 5
+python src/netpulse.py monitor google.com -i 5
 ```
 
 The host is checked every 5 seconds until the requested number of checks is completed or `Ctrl+C` is pressed.
@@ -102,7 +109,7 @@ The host is checked every 5 seconds until the requested number of checks is comp
 The `dns` command uses Python's `socket` module to resolve a domain name to an IP address.
 
 ```bash
-python netpulse.py dns google.com
+python src/netpulse.py dns google.com
 ```
 
 ### Check
@@ -110,7 +117,7 @@ python netpulse.py dns google.com
 The `check` command measures your own connection latency by pinging Cloudflare DNS (`1.1.1.1`).
 
 ```bash
-python netpulse.py check
+python src/netpulse.py check
 ```
 
 ---
@@ -136,26 +143,68 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
+The CLI script is located at `src/netpulse.py`:
+
+```bash
+python src/netpulse.py ping google.com
+```
+
 ---
 
 ## 🛠️ Usage
 
+### Web Dashboard
+
+Start the local dashboard from the repository root:
+
+```bash
+python src/dashboard.py
+```
+
+Open `http://127.0.0.1:8000`. The default monitored targets are `1.1.1.1` and `google.com`. The dashboard checks them periodically and serves the latest values at `http://127.0.0.1:8000/metrics` for Prometheus to scrape. The web dashboard has no login; keep it on a trusted network.
+
+### Prometheus and Grafana with Docker Compose
+
+NetPulse includes a Docker Compose setup that runs NetPulse, Prometheus, and Grafana together. Prometheus scrapes NetPulse at `netpulse:8000/metrics`. Grafana is provisioned with Prometheus as its data source and a starter NetPulse dashboard.
+
+Requirements: Docker Engine and Docker Compose, or Docker Desktop with Compose enabled. On Linux/Kali, from the repository root run:
+
+```bash
+cp .env.example .env
+mkdir -p secrets
+read -rsp "Grafana admin password: " GRAFANA_PASSWORD
+printf '\n'
+printf '%s' "$GRAFANA_PASSWORD" > secrets/grafana_admin_password.txt
+unset GRAFANA_PASSWORD
+sudo docker compose up -d --build
+```
+
+If your Linux user can run Docker without `sudo`, omit it. Open:
+
+- NetPulse: `http://localhost:8000`
+- Prometheus targets: `http://localhost:9090/targets`
+- Grafana: `http://localhost:3000` (username `admin`; use the password you entered)
+
+In Prometheus, confirm the `netpulse` target is **UP**. In Grafana, open the **NetPulse** folder and its **NetPulse Home Network** dashboard. First metrics may take one scrape interval to appear. Stop the stack with `sudo docker compose down`; this preserves the named data volumes. Avoid `docker compose down -v` unless you intend to delete stored Prometheus and Grafana data.
+
+The local `.env` and `secrets/grafana_admin_password.txt` contain machine-specific settings or credentials. Keep them out of Git. The sample `.env.example` is safe to commit. Do not expose the dashboard, Prometheus, or Grafana directly to the public internet without suitable access controls and HTTPS.
+
 ### Ping a Host
 
 ```bash
-python netpulse.py ping google.com
+python src/netpulse.py ping google.com
 ```
 
 ### Specify Request Count
 
 ```bash
-python netpulse.py ping google.com -c 10
+python src/netpulse.py ping google.com -c 10
 ```
 
 ### Specify Interval
 
 ```bash
-python netpulse.py ping google.com -i 2
+python src/netpulse.py ping google.com -i 2
 ```
 
 ### Specify Timeout
@@ -163,31 +212,31 @@ python netpulse.py ping google.com -i 2
 Set how many seconds to wait for each reply (default: 2):
 
 ```bash
-python netpulse.py ping google.com -t 5
+python src/netpulse.py ping google.com -t 5
 ```
 
 ### Monitor a Host
 
 ```bash
-python netpulse.py monitor google.com
+python src/netpulse.py monitor google.com
 ```
 
 Monitor with a custom interval:
 
 ```bash
-python netpulse.py monitor google.com -i 5
+python src/netpulse.py monitor google.com -i 5
 ```
 
 Monitor with a specific number of checks:
 
 ```bash
-python netpulse.py monitor google.com -c 20
+python src/netpulse.py monitor google.com -c 20
 ```
 
 Monitor with a custom timeout:
 
 ```bash
-python netpulse.py monitor google.com -t 3
+python src/netpulse.py monitor google.com -t 3
 ```
 
 Press `Ctrl+C` to stop monitoring.
@@ -195,13 +244,13 @@ Press `Ctrl+C` to stop monitoring.
 ### DNS Lookup
 
 ```bash
-python netpulse.py dns google.com
+python src/netpulse.py dns google.com
 ```
 
 ### Check Your Connection
 
 ```bash
-python netpulse.py check -c 6 -t 3
+python src/netpulse.py check -c 6 -t 3
 ```
 
 ### Command Reference
@@ -221,7 +270,7 @@ python netpulse.py check -c 6 -t 3
 | `-o`, `--output` | Output file (`.json` or `.csv`) | none |
 | `-p`, `--path` | Custom folder for the output file | `data/` |
 
-Run `python netpulse.py <command> -h` to see the options for any command.
+Run `python src/netpulse.py <command> -h` to see the options for any command.
 
 ### Save Results to JSON or CSV
 
@@ -230,21 +279,21 @@ You can export results using `-o/--output`. By default, files are saved directly
 #### JSON export
 
 ```bash
-python netpulse.py ping google.com -c 4 -o results.json
-python netpulse.py dns google.com -o dns-results.json
+python src/netpulse.py ping google.com -c 4 -o results.json
+python src/netpulse.py dns google.com -o dns-results.json
 ```
 
 #### CSV export
 
 ```bash
-python netpulse.py ping google.com -c 4 -o results.csv
-python netpulse.py monitor google.com -c 5 -i 2 -o monitor.csv
+python src/netpulse.py ping google.com -c 4 -o results.csv
+python src/netpulse.py monitor google.com -c 5 -i 2 -o monitor.csv
 ```
 
 You can also specify a custom path using `-p/--path`:
 
 ```bash
-python netpulse.py ping google.com -c 4 -o results.json -p ./reports
+python src/netpulse.py ping google.com -c 4 -o results.json -p ./reports
 ```
 
 ---
@@ -282,13 +331,16 @@ NetPulse is still under active development.
 - [x] CSV export
 - [x] Automatic saving to `data/` folder
 - [x] macOS full support and flag adjustments (`-t/--timeout`)
-- [x] Improved latency accuracy (ICMP socket / output parsing)
+- [x] Local web dashboard preview
+- [x] Prometheus metrics endpoint and Docker Compose/Grafana starter integration
 
 ### Planned
 
+- [ ] Improved latency accuracy (ICMP socket / output parsing)
 - [ ] Real-time live dashboards via Rich Live
 - [ ] Multiple host monitoring
 - [ ] Configuration file support
+- [ ] Persistent custom target configuration for the web dashboard
 
 ---
 
