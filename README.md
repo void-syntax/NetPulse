@@ -2,8 +2,8 @@
 
 ![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)
 ![Version](https://img.shields.io/badge/version-1.5-orange)
-![Status](https://img.shields.io/badge/status-completed%20-yellow)
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+![Status](https://img.shields.io/badge/status-completed%20-green)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightyellow)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 **NetPulse** is a lightweight network diagnostic tool written in Python, with a command-line interface and a small self-hosted web dashboard.
