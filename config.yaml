@@ -1,0 +1,15 @@
+interval_seconds: 5
+timeout_seconds: 2
+
+targets:
+  - name: router
+    host: 192.168.1.1
+    type: ping
+
+  - name: cloudflare_dns
+    host: 1.1.1.1
+    type: ping
+
+  - name: example_website
+    host: example.com
+    type: dns
