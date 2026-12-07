@@ -333,10 +333,10 @@ NetPulse is still under active development.
 - [x] macOS full support and flag adjustments (`-t/--timeout`)
 - [x] Local web dashboard preview
 - [x] Prometheus metrics endpoint and Docker Compose/Grafana starter integration
+- [x] Improved latency accuracy (ICMP socket / output parsing)
 
 ### Planned
 
-- [ ] Improved latency accuracy (ICMP socket / output parsing)
 - [ ] Real-time live dashboards via Rich Live
 - [ ] Multiple host monitoring
 - [ ] Configuration file support
