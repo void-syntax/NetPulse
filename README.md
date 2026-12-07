@@ -7,10 +7,19 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 
-![alt text](https://github.com/[void-syntax]/[NetPulse]/blob/[main]/dashboard.png?raw=true)
-![alt text](https://github.com/[void-syntax]/[NetPulse]/blob/[main]/prometheus.png?raw=true)
-![alt text](https://github.com/[void-syntax]/[NetPulse]/blob/[main]/graphana.png?raw=true)
+## 📸 Screenshots
 
+### NetPulse Dashboard
+
+![NetPulse dashboard](images/dashboard.png)
+
+### Prometheus Metrics
+
+![Prometheus metrics](images/prometheus.png)
+
+### Grafana Dashboard
+
+![Grafana dashboard](images/grafana.png)
 
 
 **NetPulse** is a lightweight network diagnostic tool written in Python, with a command-line interface and a small self-hosted web dashboard.
