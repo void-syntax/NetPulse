@@ -1,5 +1,33 @@
-﻿.vs/
-.venv/
+﻿# Python
 __pycache__/
-data/*
+*.py[cod]
+.venv/
+venv/
+
+# Local configuration and secrets
 .env
+.env.*
+!.env.example
+config.yaml
+config.local.yaml
+secrets/
+*.secret
+*.key
+*.pem
+
+# Runtime monitoring data
+data/*
+!data/.gitkeep
+
+# Local databases and generated exports
+*.db
+*.sqlite
+*.sqlite3
+*.csv
+*.log
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
