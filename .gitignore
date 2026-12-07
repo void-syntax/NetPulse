@@ -1,10 +1,14 @@
-﻿# Python
-__pycache__/
-*.py[cod]
+﻿# Python virtual environments
 .venv/
 venv/
+env/
 
-# Local configuration and secrets
+# Python cache and generated files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local secrets and configuration
 .env
 .env.*
 !.env.example
@@ -15,18 +19,15 @@ secrets/
 *.key
 *.pem
 
-# Runtime monitoring data
+# Runtime data and generated reports
 data/*
 !data/.gitkeep
-
-# Local databases and generated exports
 *.db
 *.sqlite
 *.sqlite3
-*.csv
 *.log
 
-# Editor / OS files
+# Local editor and operating system files
 .vscode/
 .idea/
 .DS_Store
