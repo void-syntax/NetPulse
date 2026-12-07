@@ -1,13 +1,15 @@
 FROM python:3.12-slim
 
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
 WORKDIR /app
 
-COPY requirements.txt .
+COPY requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src/ ./src/
-COPY config.yaml .
 
-EXPOSE 8000 9108
+EXPOSE 8000
 
-CMD ["python", "src/netpulse.py", "server"]
+CMD ["python", "src/dashboard.py", "--host", "0.0.0.0", "--port", "8000"]
