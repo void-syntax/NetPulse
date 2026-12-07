@@ -11,7 +11,7 @@
 It allows you to check host availability, measure approximate response latency, continuously monitor a host, and resolve domain names to IP addresses.
 
 > 📢 **Update (v1.4):**
-> Local site dashboard for tracking
+> Local site dashboard for tracking and 
 
 > 🚧 **NetPulse is currently under active development.**
 >
