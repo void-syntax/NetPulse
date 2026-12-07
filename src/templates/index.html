@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>NetPulse · Network overview</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--surface:#111a2d;--line:#24314a;--muted:#91a0b8;--text:#edf3ff;--cyan:#54d6e8;--green:#53d69a;--red:#ff6d7d;--amber:#ffc66d}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0,#142b45 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .wrap{max-width:1120px;margin:auto;padding:36px 22px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:30px}.brand{display:flex;align-items:center;gap:13px}.logo{width:44px;height:44px;border:1px solid #31536c;background:#12334a;border-radius:14px;display:grid;place-items:center;color:var(--cyan);font-size:22px}.brand h1{font-size:21px;margin:0;letter-spacing:.2px}.brand p{color:var(--muted);margin:2px 0 0;font-size:13px}.live{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 12px #53d69a88}
+    .hero{border:1px solid var(--line);border-radius:18px;background:linear-gradient(120deg,#14233a,#10192a);padding:24px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:18px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:700}.hero h2{font-size:23px;margin:6px 0}.hero p{margin:0;color:var(--muted)}.badge{padding:8px 12px;border-radius:99px;font-size:13px;font-weight:700;background:#18382e;color:var(--green);white-space:nowrap}.badge.warn{background:#402b22;color:var(--amber)}.badge.down{background:#421f2c;color:var(--red)}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:18px}.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.target{font-weight:700;overflow-wrap:anywhere}.status{font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--green)}.status.down{color:var(--red)}.metric{font-size:30px;font-weight:700;letter-spacing:-1px}.metric small{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0}.sub{color:var(--muted);font-size:12px;margin-top:6px}.section{margin:30px 0 12px;font-size:14px}.controls{display:flex;gap:9px;flex-wrap:wrap}.controls input{flex:1;min-width:230px;background:#0d1525;color:var(--text);border:1px solid var(--line);padding:12px 14px;border-radius:10px;font:inherit}.controls button{background:#1b5362;border:1px solid #287384;color:#eaffff;font-weight:700;padding:11px 17px;border-radius:10px;cursor:pointer}.controls button:hover{background:#236b7c}.foot{color:var(--muted);font-size:12px;margin-top:22px}.empty{grid-column:1/-1;border:1px dashed var(--line);padding:30px;border-radius:14px;color:var(--muted);text-align:center}.error{color:var(--amber)}
+    @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:24px 15px 40px}.hero{align-items:flex-start;flex-direction:column}}@media(max-width:480px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.live{padding-left:57px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div class="brand"><div class="logo">⌁</div><div><h1>NetPulse</h1><p>Home network overview</p></div></div>
+      <div class="live"><span class="dot"></span><span id="updated">Connecting to monitor…</span></div>
+    </header>
+    <section class="hero">
+      <div><div class="eyebrow">Network diagnosis</div><h2 id="summary">Checking your targets</h2><p id="detail">NetPulse checks your router and internet targets every 15 seconds.</p></div>
+      <div class="badge" id="overall">Starting</div>
+    </section>
+    <div class="eyebrow">Live targets</div>
+    <section class="grid" id="cards" aria-live="polite"><div class="empty">Waiting for the first check…</div></section>
+    <h3 class="section">Monitor your own targets</h3>
+    <form class="controls" id="target-form">
+      <input id="targets" aria-label="Comma-separated hosts" placeholder="192.168.1.1, 1.1.1.1, example.com">
+      <button type="submit">Apply targets</button>
+    </form>
+    <p class="foot">Checks are approximate process timings, not packet-level RTT. Only monitor hosts you own or are authorized to check. This page is intended for local use; add authentication before exposing it to a network.</p>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const savedTargets = localStorage.getItem('netpulseTargets');
+    const input = document.getElementById('targets');
+    if (savedTargets) input.value = savedTargets;
+    let targets = savedTargets ? savedTargets.split(',').map(s => s.trim()).filter(Boolean) : null;
+    document.getElementById('target-form').addEventListener('submit', event => {
+      event.preventDefault();
+      targets = input.value.split(',').map(s => s.trim()).filter(Boolean).slice(0, 10);
+      localStorage.setItem('netpulseTargets', targets.join(', '));
+      refresh();
+    });
+    function diagnosis(results) {
+      const up = results.filter(r => r.up).length;
+      if (up === results.length) return ['All monitored targets are reachable', 'Router and internet checks are responding.', 'Healthy'];
+      if (up === 0) return ['No monitored targets responded', 'Check that the server is online and the targets allow ping.', 'Offline'];
+      const router = results.find(r => /router|gateway/i.test(r.target));
+      const publicTargets = results.filter(r => !(/router|gateway/i.test(r.target)));
+      if (router && router.up && publicTargets.some(r => !r.up)) return ['Router reachable; some external targets failed', 'Possible upstream connection issue or target-specific ICMP filtering.', 'Partial outage'];
+      return [`${up} of ${results.length} targets reachable`, 'At least one target failed. Check individual cards below.', 'Partial outage'];
+    }
+    async function refresh() {
+      const url = new URL('/api/status', location.origin);
+      if (targets) targets.forEach(t => url.searchParams.append('target', t));
+      try {
+        const response = await fetch(url, {cache: 'no-store'});
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        const results = data.results || [];
+        const [title, detail, state] = diagnosis(results);
+        document.getElementById('summary').textContent = title;
+        document.getElementById('detail').textContent = detail;
+        const badge = document.getElementById('overall'); badge.textContent = state; badge.className = 'badge' + (state === 'Offline' ? ' down' : state === 'Partial outage' ? ' warn' : '');
+        document.getElementById('cards').innerHTML = results.map(r => `<article class="card"><div class="card-head"><div class="target">${escapeHtml(r.target)}</div><span class="status ${r.up ? '' : 'down'}">${r.up ? 'ONLINE' : 'OFFLINE'}</span></div><div class="metric">${r.up ? `${Number(r.latency_ms).toFixed(1)}<small> ms</small>` : '—'}</div><div class="sub">${r.error ? escapeHtml(r.error) : (r.up ? 'Response time estimate' : 'No response')}</div></article>`).join('') || '<div class="empty">Add one or more hosts to monitor.</div>';
+        document.getElementById('updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+      } catch (error) {
+        document.getElementById('summary').textContent = 'Dashboard cannot reach NetPulse';
+        document.getElementById('detail').textContent = error.message;
+        document.getElementById('overall').textContent = 'Disconnected';
+        document.getElementById('overall').className = 'badge down';
+      }
+    }
+    function escapeHtml(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    refresh(); setInterval(refresh, 15000);
+  </script>
+</body>
+</html>
