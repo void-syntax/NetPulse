@@ -35,7 +35,7 @@ services:
     secrets:
       - grafana_admin_password
     volumes:
-      - grafana_data:/var/lib/grafana
+      - grafana_data_clean:/var/lib/grafana
       - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./deploy/grafana/dashboards:/var/lib/grafana/dashboards:ro
     depends_on:
@@ -44,6 +44,7 @@ services:
 volumes:
   prometheus_data:
   grafana_data:
+  grafana_data_clean:
 
 secrets:
   grafana_admin_password:
