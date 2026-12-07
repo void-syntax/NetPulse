@@ -17,6 +17,7 @@ HTML_PATH = ROOT / "templates" / "index.html"
 DEFAULT_TARGETS = ["1.1.1.1", "google.com"]
 MAX_TARGETS = 10
 MAX_TARGET_LENGTH = 253
+STATUS_CACHE: dict[str, dict] = {}
 
 
 def ping_command(host: str, timeout: int) -> list[str]:
@@ -74,13 +75,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         if parsed.path == "/api/status":
-            query = parse_qs(parsed.query)
-            targets = query.get("target", DEFAULT_TARGETS)
-            targets = [target.strip() for target in targets if target.strip()]
-            if len(targets) > MAX_TARGETS or any(len(t) > MAX_TARGET_LENGTH for t in targets):
+            targets = self._requested_targets(parsed.query)
+            if targets is None:
                 self.send_error(400, "Provide at most 10 targets, each no longer than 253 characters")
                 return
-            payload = json.dumps({"results": [check_target(t) for t in targets]}).encode()
+            results = [check_target(t) for t in targets]
+            STATUS_CACHE.update({result["target"]: result for result in results})
+            payload = json.dumps({"results": results}).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
@@ -89,7 +90,46 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.wfile.write(payload)
             return
 
+        if parsed.path == "/metrics":
+            targets = self._requested_targets(parsed.query)
+            if targets is None:
+                self.send_error(400, "Provide at most 10 targets, each no longer than 253 characters")
+                return
+            results = [STATUS_CACHE[target] for target in targets if target in STATUS_CACHE]
+            lines = [
+                "# HELP netpulse_target_up Whether the target responded to the latest ping check.",
+                "# TYPE netpulse_target_up gauge",
+                "# HELP netpulse_latency_seconds Latest approximate ping process duration in seconds; absent when target is down.",
+                "# TYPE netpulse_latency_seconds gauge",
+                "# HELP netpulse_last_check_timestamp_seconds Unix timestamp of the latest target check.",
+                "# TYPE netpulse_last_check_timestamp_seconds gauge",
+            ]
+            for result in results:
+                label = json.dumps(result["target"], ensure_ascii=True)
+                lines.append(f"netpulse_target_up{{target={label}}} {1 if result['up'] else 0}")
+                if result["latency_ms"] is not None:
+                    lines.append(f"netpulse_latency_seconds{{target={label}}} {result['latency_ms'] / 1000:.6f}")
+                checked = datetime.fromisoformat(result["checked_at"]).timestamp()
+                lines.append(f"netpulse_last_check_timestamp_seconds{{target={label}}} {checked:.3f}")
+            payload = ("\n".join(lines) + "\n").encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+
         self.send_error(404)
+
+    @staticmethod
+    def _requested_targets(query_string: str) -> list[str] | None:
+        query = parse_qs(query_string)
+        targets = query.get("target", DEFAULT_TARGETS)
+        targets = [target.strip() for target in targets if target.strip()]
+        if len(targets) > MAX_TARGETS or any(len(target) > MAX_TARGET_LENGTH for target in targets):
+            return None
+        return targets
 
     def log_message(self, format, *args):
         print(f"[{self.log_date_time_string()}] {format % args}")
