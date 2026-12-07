@@ -1,7 +1,7 @@
 # ⚡ NetPulse
 
 ![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)
-![Version](https://img.shields.io/badge/version-1.3-orange)
+![Version](https://img.shields.io/badge/version-1.4-orange)
 ![Status](https://img.shields.io/badge/status-in%20development-yellow)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -10,8 +10,8 @@
 
 It allows you to check host availability, measure approximate response latency, continuously monitor a host, and resolve domain names to IP addresses.
 
-> 📢 **Update (v1.3):**
-> Improved latency accuracy via ping output parsing
+> 📢 **Update (v1.4):**
+> Local site dashboard for tracking
 
 > 🚧 **NetPulse is currently under active development.**
 >
