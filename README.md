@@ -6,6 +6,13 @@
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightyellow)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
+
+![alt text](https://github.com/[void-syntax]/[NetPulse]/blob/[main]/dashboard.png?raw=true)
+![alt text](https://github.com/[void-syntax]/[NetPulse]/blob/[main]/prometheus.png?raw=true)
+![alt text](https://github.com/[void-syntax]/[NetPulse]/blob/[main]/graphana.png?raw=true)
+
+
+
 **NetPulse** is a lightweight network diagnostic tool written in Python, with a command-line interface and a small self-hosted web dashboard.
 
 It allows you to check host availability, measure approximate response latency, continuously monitor a host, resolve domain names to IP addresses, and view live checks in a browser. NetPulse can also expose Prometheus metrics for visualization in Grafana.
