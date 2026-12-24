@@ -310,6 +310,8 @@ def save_results_to_file(results, output_file):
     else:
         console.print(f"Unsupported output format for {output_path}. Use .json or .csv.")
 
+# ------------------------------------------------------------------------------------------
+
 def tcp_ok(host, port=443, timeout=3.0):
     try:
         with socket.create_connection((host, port), timeout=timeout):
