@@ -58,6 +58,15 @@ check_parser.add_argument("-t", "--timeout", type=int, default=1, help="Timeout 
 check_parser.add_argument("-o", "--output", type=str, help="Output file to save results (JSON or CSV)")
 check_parser.add_argument("-p", "--path", type=str, help="Path to save the output file")
 
+diagnose_parser = subparsers.add_parser("diagnose", help="Run a full network diagnostic")
+diagnose_parser.add_argument("gateway", help="Router IP, e.g. 192.168.1.1")
+diagnose_parser.add_argument("-s", "--site", default="github.com")
+diagnose_parser.add_argument("--port", type=int, default=443)
+diagnose_parser.add_argument("--ip", default="1.1.1.1")
+diagnose_parser.add_argument("-t", "--timeout", type=float, default=3.0)
+diagnose_parser.add_argument("-o", "--output")
+diagnose_parser.add_argument("-p", "--path")
+
 # parse the arguments
 args = parser.parse_args()
 
@@ -300,6 +309,29 @@ def save_results_to_file(results, output_file):
         console.print(f"Results saved to {output_path}")
     else:
         console.print(f"Unsupported output format for {output_path}. Use .json or .csv.")
+
+def tcp_ok(host, port=443, timeout=3.0):
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+def diagnose(gateway, site, port, ip, timeout):
+    if not tcp_ok(ip, 443, timeout):
+        if execute_ping(get_ping_command(gateway, timeout)) is None:
+            return "Internet test failed and router did not answer ping"
+        return "Router answers, but the internet test failed"
+    try:
+        socket.getaddrinfo(site, port)
+    except socket.gaierror:
+        return "Internet works, but DNS lookup fails"
+    if not tcp_ok(site, port, timeout):
+        return f"DNS works, but {site}:{port} is not reachable"
+    return "No problem found"
+
+
+
 
 
 # commands
