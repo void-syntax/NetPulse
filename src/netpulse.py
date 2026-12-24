@@ -343,3 +343,9 @@ elif args.command == "dns":
     dns_lookup(args.domain, path=args.path, output=args.output)
 elif args.command == "check":
     check_my_ping(count=args.count, interval=args.interval, timeout=args.timeout, path=args.path, output=args.output)
+elif args.command == "diagnose":
+    message = diagnose(args.gateway, args.site, args.port, args.ip, args.timeout)
+    console.print(message)
+    if args.output:
+        save_results_to_file({"diagnosis": message},
+                             resolve_output_path(args.output, args.path))
