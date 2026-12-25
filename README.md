@@ -1,7 +1,7 @@
 # ⚡ NetPulse
 
 ![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)
-![Version](https://img.shields.io/badge/version-1.5-orange)
+![Version](https://img.shields.io/badge/version-1.6-orange)
 ![Status](https://img.shields.io/badge/status-completed%20-green)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightyellow)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -26,8 +26,8 @@
 
 It allows you to check host availability, measure approximate response latency, continuously monitor a host, resolve domain names to IP addresses, and view live checks in a browser. NetPulse can also expose Prometheus metrics for visualization in Grafana.
 
-> 📢 **Update (v1.5):**
-> Docker Compose integration with Prometheus and Grafana, including a provisioned starter dashboard
+> 📢 **Pre-release (v1.6):**
+> Added network diagnostics with the `diagnose` command.
 
 <!-- 
 
@@ -41,6 +41,7 @@ It allows you to check host availability, measure approximate response latency, 
 
 ## ✨ Features
 
+- 🩺 Diagnose network connectivity, including router, internet IP, and site/port checks with `diagnose`
 - 📡 Ping a host and check its availability
 - 🎨 Modern and clean terminal UI powered by **Rich** (styled panels, tables, and colors)
 - ⏱️ Measure approximate response latency

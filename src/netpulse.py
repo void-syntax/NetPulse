@@ -17,7 +17,7 @@ from rich.text import Text
 console = Console()
 
 console.print("[blue]NetPulse: Simple network diagnostic tool[/blue]")
-console.print("[bold red]Version: 1.5[/bold red]")
+console.print("[bold red]Version: 1.6[/bold red]")
 console.print("Author: Asim")
 console.print()
 
