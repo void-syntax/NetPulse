@@ -278,6 +278,7 @@ python src/netpulse.py check -c 6 -t 3
 | `monitor` | `host` | `-i`, `-t`, `-c`, `-o`, `-p` |
 | `dns` | `domain` | `-o`, `-p` |
 | `check` | none | `-c`, `-i`, `-t`, `-o`, `-p` |
+| `diagnose` | `gateway` | `-s` / `--site`, `--port`, `--ip`, `-t` / `--timeout`, `-o`, `-p` |
 
 | Flag | Description | Default |
 |---|---|---|
