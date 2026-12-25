@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)
 ![Version](https://img.shields.io/badge/version-1.6-orange)
-![Status](https://img.shields.io/badge/status-in-progress%20-green)
+![Status](https://img.shields.io/badge/status-in%20progress-yellow)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightyellow)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
